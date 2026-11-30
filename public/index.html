@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#4f46e5"><title>Olympiad Curriculum Hub</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="authView" class="auth-shell">
+  <main class="auth-card"><div class="brand-mark">O</div><h1>Olympiad Curriculum Hub</h1><p id="authSubtitle">Sign in to continue your studies.</p>
+    <div class="tabs"><button class="tab active" data-auth="login">Log in</button><button class="tab" data-auth="register">Register</button></div>
+    <form id="authForm">
+      <div id="registerFields" hidden><label>Name<input name="name" maxlength="80"></label><label>Grade<input name="grade" maxlength="30" placeholder="Grade 10"></label></div>
+      <label>Email<input name="email" type="email" required maxlength="120"></label>
+      <label>Password<input name="password" type="password" required minlength="8" maxlength="128"></label>
+      <p id="authError" class="error" role="alert"></p><button class="primary" type="submit">Continue</button>
+    </form>
+  </main>
+</div>
+<div id="appView" hidden>
+  <header class="topbar"><button id="menuBtn" class="icon-btn" aria-label="Open curriculum menu">☰</button><button class="brand" data-view="dashboard"><span class="brand-mark small">O</span><strong>Curriculum Hub</strong></button>
+    <div class="top-actions"><button id="themeBtn" class="icon-btn" aria-label="Toggle theme">◐</button><div class="user-menu"><button id="userBtn" class="avatar" aria-expanded="false"></button><div id="userMenu" class="dropdown" hidden><span id="userLabel"></span><button id="logoutBtn">Log out</button><button id="deleteBtn" class="danger-text">Delete my account</button></div></div></div>
+  </header>
+  <aside id="sidebar" class="sidebar"><nav id="curriculumNav" aria-label="Curriculum"></nav></aside>
+  <main id="main" class="main">
+    <section id="dashboardView" class="view"><div class="page-heading"><div><p class="eyebrow">My learning</p><h1>Dashboard</h1></div><button id="searchOpen" class="secondary">Search topics</button></div><div id="dashboardStats"></div></section>
+    <section id="readerView" class="view" hidden><div id="reader" class="reader"></div></section>
+    <section id="searchView" class="view" hidden><div class="page-heading"><div><p class="eyebrow">Find a topic</p><h1>Search curriculum</h1></div></div><div class="search-row"><input id="searchInput" type="search" placeholder="Search by keyword"><select id="searchFilter"><option value="all">All topics</option><option value="studied">Studied</option><option value="not-studied">Not studied</option></select></div><div id="searchResults"></div></section>
+    <section id="adminView" class="view" hidden><div class="page-heading"><div><p class="eyebrow">Administration</p><h1>Curriculum manager</h1></div></div><div id="adminContent"></div></section>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/app.js" defer></script>
+</body></html>
