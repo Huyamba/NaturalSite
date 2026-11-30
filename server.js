@@ -14,6 +14,7 @@ const sanitizeHtml = require('sanitize-html');
 const { body, validationResult } = require('express-validator');
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3000;
 const db = new Database(process.env.DB_PATH || './data.sqlite');
 db.pragma('journal_mode = WAL');
