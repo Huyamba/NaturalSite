@@ -32,6 +32,10 @@ Open http://localhost:3000.
 
 No external database setup is required. The SQLite database is created automatically in `data.sqlite`, and migrations run on startup.
 
+## Deploying on Railway
+
+Railpack is configured to use Node.js 22 through `.node-version` and the `engines.node` setting in `package.json`. To explicitly set the build variable, open your Railway project, select the service, go to **Variables**, add `RAILPACK_NODE_VERSION` with value `22`, then redeploy. Railway service variables are managed in Railway and are not changed by committing this repository.
+
 For another port or session secret:
 
 ```text
