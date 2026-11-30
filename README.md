@@ -98,3 +98,15 @@ server.js               Express API and application server
 data.sqlite             Created automatically at startup
 .env.example            Environment configuration template
 ```
+
+## Publishing to GitHub
+
+Do not commit `.env`, `data.sqlite`, `node_modules/`, `.node22/`, or files inside `uploads/`. The repository ignores these paths automatically.
+
+After changing dependencies, run `npm install` so `package-lock.json` is generated and committed. If Git reports HTTP 408 during `git push`, retry with HTTP/1.1:
+
+```powershell
+git config http.version HTTP/1.1
+git config http.postBuffer 524288000
+git push -u origin main --progress
+```
