@@ -16,6 +16,7 @@ const { body, validationResult } = require('express-validator');
 const app = express();
 app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3000;
+const sessionSecret = process.env.SESSION_SECRET || 'change-this-development-secret';
 const db = new Database(process.env.DB_PATH || './data.sqlite');
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
@@ -72,7 +73,7 @@ app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: false, limit: '2mb' }));
 app.use(session({
   name: 'och_session',
-  secret: process.env.SESSION_SECRET || 'change-this-development-secret',
+  secret: sessionSecret,
   resave: false,
   saveUninitialized: false,
   cookie: { httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production', maxAge: 1000 * 60 * 60 * 8 }
@@ -82,11 +83,22 @@ app.use(express.static(path.join(__dirname, 'public')));
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: true, legacyHeaders: false });
 
 function csrf(req, res, next) {
-  if (!req.session.csrf) req.session.csrf = crypto.randomBytes(32).toString('hex');
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && req.headers['x-csrf-token'] !== req.session.csrf) {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && !isValidCsrfToken(req.get('x-csrf-token'))) {
     return res.status(403).json({ error: 'Invalid CSRF token' });
   }
   next();
+}
+function createCsrfToken() {
+  const nonce = crypto.randomBytes(32).toString('hex');
+  const signature = crypto.createHmac('sha256', sessionSecret).update(nonce).digest('hex');
+  return `${nonce}.${signature}`;
+}
+function isValidCsrfToken(token) {
+  if (typeof token !== 'string') return false;
+  const [nonce, signature, ...extra] = token.split('.');
+  if (extra.length || !/^[a-f0-9]{64}$/.test(nonce || '') || !/^[a-f0-9]{64}$/.test(signature || '')) return false;
+  const expected = crypto.createHmac('sha256', sessionSecret).update(nonce).digest();
+  return crypto.timingSafeEqual(expected, Buffer.from(signature, 'hex'));
 }
 app.use('/api', csrf);
 
@@ -105,10 +117,7 @@ function validate(req, res, next) {
 }
 function cleanText(value) { return String(value ?? '').trim(); }
 
-app.get('/api/csrf', (req, res) => {
-  if (!req.session.csrf) req.session.csrf = crypto.randomBytes(32).toString('hex');
-  res.json({ token: req.session.csrf });
-});
+app.get('/api/csrf', (req, res) => res.set('Cache-Control', 'no-store').json({ token: createCsrfToken() }));
 app.get('/api/me', (req, res) => res.json({ user: req.session.user || null }));
 
 app.post('/api/register', loginLimiter,
@@ -132,7 +141,6 @@ app.post('/api/login', loginLimiter,
     if (!user || !(await bcrypt.compare(req.body.password, user.password_hash))) return res.status(401).json({ error: 'Invalid email or password' });
     req.session.regenerate(err => {
       if (err) return res.status(500).json({ error: 'Session error' });
-      req.session.csrf = crypto.randomBytes(32).toString('hex');
       req.session.user = { id: user.id, name: user.name, email: user.email, grade: user.grade, role: user.role };
       res.json({ user: req.session.user });
     });

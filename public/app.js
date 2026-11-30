@@ -1,11 +1,11 @@
 let csrf='',user=null,curriculum=[],currentTopic=null;
 const $=s=>document.querySelector(s);
-async function api(url,options={}){if(['POST','PUT','PATCH','DELETE'].includes(options.method||'GET')){options.headers={...(options.headers||{}),'x-csrf-token':csrf,'Content-Type':'application/json'};}const r=await fetch(url,options);const data=r.headers.get('content-type')?.includes('json')?await r.json():null;if(!r.ok)throw new Error(data?.error||'Something went wrong');return data}
+async function api(url,options={}){if(['POST','PUT','PATCH','DELETE'].includes(options.method||'GET')){options.headers={...(options.headers||{}),'x-csrf-token':csrf,'Content-Type':'application/json'};}const r=await fetch(url,{credentials:'same-origin',...options});const data=r.headers.get('content-type')?.includes('json')?await r.json():null;if(!r.ok)throw new Error(data?.error||'Something went wrong');return data}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2400)}
 function escapeHtml(s=''){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
 function view(name){document.querySelectorAll('.view').forEach(v=>v.hidden=true);$(`#${name}View`).hidden=false;if(name==='dashboard')loadDashboard();if(name==='search')setTimeout(()=>$('#searchInput').focus(),0)}
 
-async function init(){const me=await api('/api/me');const c=await api('/api/csrf');csrf=c.token;if(me.user){user=me.user;showApp()}else showAuth();const saved=localStorage.getItem('theme');if(saved==='dark')document.documentElement.dataset.theme='dark'}
+async function init(){try{const c=await api('/api/csrf');csrf=c.token;const me=await api('/api/me');if(me.user){user=me.user;showApp()}else showAuth();const saved=localStorage.getItem('theme');if(saved==='dark')document.documentElement.dataset.theme='dark'}catch(error){$('#authError').textContent='Could not connect. Refresh the page and try again.'}finally{$('#authForm button[type="submit"]').disabled=!csrf}}
 function showAuth(){ $('#authView').hidden=false;$('#appView').hidden=true }
 function showApp(){ $('#authView').hidden=true;$('#appView').hidden=false;$('#userBtn').textContent=(user.name||'U').slice(0,1).toUpperCase();$('#userLabel').textContent=user.name;view('dashboard');loadCurriculum();if(user.role==='admin'){$('#searchOpen').insertAdjacentHTML('beforebegin',' <button id="adminOpen" class="secondary">Admin</button>');$('#adminOpen').onclick=()=>{view('admin');loadAdmin()}}}
 
